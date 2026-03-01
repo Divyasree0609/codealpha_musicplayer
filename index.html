@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Divya Blue Music Player</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  overflow:hidden;
+}
+
+body::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:rgba(0, 10, 30, 0.7);
+  backdrop-filter:blur(25px);
+  z-index:-1;
+}
+
+.player{
+  width:360px;
+  padding:25px;
+  border-radius:20px;
+  background:rgba(0, 40, 80, 0.6);
+  backdrop-filter:blur(15px);
+  border:1px solid rgba(0, 180, 255, 0.4);
+  box-shadow:0 0 40px rgba(0, 200, 255, 0.5);
+  text-align:center;
+  color:white;
+  transition:0.4s;
+}
+
+.player:hover{
+  transform:translateY(-5px);
+  box-shadow:0 0 60px rgba(0, 200, 255, 0.8);
+}
+
+.cover{
+  width:100%;
+  height:220px;
+  border-radius:15px;
+  object-fit:cover;
+  margin-bottom:15px;
+  box-shadow:0 10px 30px rgba(0, 200, 255, 0.5);
+}
+
+.rotate{
+  animation: spin 10s linear infinite;
+}
+
+@keyframes spin{
+  from{transform:rotate(0deg);}
+  to{transform:rotate(360deg);}
+}
+
+h3{
+  font-size:20px;
+  margin-bottom:5px;
+}
+
+p{
+  font-size:14px;
+  color:#b3e5ff;
+}
+
+.controls{
+  display:flex;
+  justify-content:center;
+  gap:25px;
+  margin:20px 0;
+}
+
+button{
+  background:#0099ff;
+  border:none;
+  width:45px;
+  height:45px;
+  border-radius:50%;
+  font-size:16px;
+  cursor:pointer;
+  color:white;
+  transition:0.3s;
+  box-shadow:0 0 15px #00c3ff;
+}
+
+button:hover{
+  background:#00c3ff;
+  transform:scale(1.15);
+  box-shadow:0 0 25px #00eaff;
+}
+
+.progress-container{
+  width:100%;
+  height:6px;
+  background:rgba(255,255,255,0.2);
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.progress{
+  height:100%;
+  width:0%;
+  background:linear-gradient(to right,#00c3ff,#0072ff);
+  border-radius:10px;
+}
+
+.time{
+  display:flex;
+  justify-content:space-between;
+  font-size:12px;
+  margin-top:5px;
+  color:#ccefff;
+}
+
+.volume{
+  margin-top:15px;
+  color:#ccefff;
+}
+
+input[type="range"]{
+  width:100%;
+  accent-color:#00c3ff;
+}
+
+.playlist{
+  margin-top:15px;
+  max-height:100px;
+  overflow-y:auto;
+}
+
+.playlist div{
+  padding:6px;
+  cursor:pointer;
+  font-size:13px;
+  border-radius:5px;
+  color:#e6f7ff;
+}
+
+.playlist div:hover{
+  background:rgba(0, 200, 255, 0.2);
+}
+</style>
+</head>
+
+<body>
+
+<div class="player">
+
+<img src="cover1.jpg" class="cover" id="cover">
+
+<h3 id="title">Song Title</h3>
+<p id="artist">Artist Name</p>
+
+<div class="progress-container" id="progressContainer">
+  <div class="progress" id="progress"></div>
+</div>
+
+<div class="time">
+  <span id="currentTime">0:00</span>
+  <span id="duration">0:00</span>
+</div>
+
+<div class="controls">
+  <button onclick="prevSong()">⏮</button>
+  <button onclick="playPause()" id="playBtn">▶</button>
+  <button onclick="nextSong()">⏭</button>
+</div>
+
+<div class="volume">
+  Volume:
+  <input type="range" min="0" max="1" step="0.1" id="volume">
+</div>
+
+<div class="playlist" id="playlist"></div>
+
+</div>
+
+<audio id="audio"></audio>
+
+<script>
+const songs=[
+{
+  title:"Song 1",
+  artist:"Artist 1",
+  src:"song1.mp3",
+  cover:"cover1.jpg"
+},
+{
+  title:"Song 2",
+  artist:"Artist 2",
+  src:"song2.mp3",
+  cover:"cover2.jpg"
+},
+{
+  title:"Song 3",
+  artist:"Artist 3",
+  src:"song3.mp3",
+  cover:"cover3.jpg"
+}
+];
+
+let currentSong=0;
+
+const audio=document.getElementById("audio");
+const title=document.getElementById("title");
+const artist=document.getElementById("artist");
+const cover=document.getElementById("cover");
+const playBtn=document.getElementById("playBtn");
+const progress=document.getElementById("progress");
+const progressContainer=document.getElementById("progressContainer");
+const currentTimeEl=document.getElementById("currentTime");
+const durationEl=document.getElementById("duration");
+const volume=document.getElementById("volume");
+const playlist=document.getElementById("playlist");
+
+function loadSong(index){
+  audio.src=songs[index].src;
+  title.innerText=songs[index].title;
+  artist.innerText=songs[index].artist;
+  cover.src=songs[index].cover;
+}
+
+function playPause(){
+  if(audio.paused){
+    audio.play();
+    playBtn.innerText="⏸";
+    cover.classList.add("rotate");
+  }else{
+    audio.pause();
+    playBtn.innerText="▶";
+    cover.classList.remove("rotate");
+  }
+}
+
+function nextSong(){
+  currentSong=(currentSong+1)%songs.length;
+  loadSong(currentSong);
+  audio.play();
+  playBtn.innerText="⏸";
+  cover.classList.add("rotate");
+}
+
+function prevSong(){
+  currentSong=(currentSong-1+songs.length)%songs.length;
+  loadSong(currentSong);
+  audio.play();
+  playBtn.innerText="⏸";
+  cover.classList.add("rotate");
+}
+
+audio.addEventListener("timeupdate",()=>{
+  const percent=(audio.currentTime/audio.duration)*100;
+  progress.style.width=percent+"%";
+
+  currentTimeEl.innerText=formatTime(audio.currentTime);
+  durationEl.innerText=formatTime(audio.duration);
+});
+
+function formatTime(time){
+  if(isNaN(time)) return "0:00";
+  const minutes=Math.floor(time/60);
+  const seconds=Math.floor(time%60);
+  return minutes+":"+(seconds<10?"0"+seconds:seconds);
+}
+
+progressContainer.addEventListener("click",(e)=>{
+  const width=progressContainer.clientWidth;
+  const clickX=e.offsetX;
+  audio.currentTime=(clickX/width)*audio.duration;
+});
+
+volume.addEventListener("input",()=>{
+  audio.volume=volume.value;
+});
+
+audio.addEventListener("ended",nextSong);
+
+songs.forEach((song,index)=>{
+  const div=document.createElement("div");
+  div.innerText=song.title;
+  div.onclick=()=>{
+    currentSong=index;
+    loadSong(currentSong);
+    audio.play();
+    playBtn.innerText="⏸";
+    cover.classList.add("rotate");
+  };
+  playlist.appendChild(div);
+});
+
+loadSong(currentSong);
+</script>
+
+</body>
+</html>
